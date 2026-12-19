@@ -203,6 +203,12 @@
       .options-grid { grid-template-columns: 1fr 1fr; }
       h1 { font-size: 2.3rem; }
     }
+
+    .or-line { font-size: 0.95rem; margin: 6px 0 4px; color: #6b7c88; }
+    .link-box { width: 100%; padding: 12px; border: 3px dashed var(--menthe); border-radius: 16px; font-size: 0.95rem; text-align: center; margin-bottom: 12px; word-break: break-all; background: var(--cream); }
+    .online-status { background: #E9F6F2; border-radius: 14px; padding: 8px 12px; margin-bottom: 14px; font-weight: 600; font-size: 0.95rem; }
+    .option-btn.locked { opacity: 0.55; cursor: not-allowed; }
+    .net-msg { font-size: 0.9rem; color: #6b7c88; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -215,12 +221,39 @@
       <h1>Petualangan Kapten Kecil</h1>
       <p>Ayo kumpulkan bintang kebaikan bersama teman! Belajar mendengarkan, berani mencoba, dan saling membantu.</p>
 
+      <div id="local-box">
       <div class="input-group">
         <input type="text" id="p1-name" placeholder="Nama Pemain 1 (contoh: Alya)" />
         <input type="text" id="p2-name" placeholder="Nama Teman / Pemain 2 (opsional)" />
       </div>
 
       <button class="btn btn-primary" onclick="startGame()">🚀 Mulai Petualangan!</button>
+      </div>
+
+      <div id="online-box">
+        <p class="or-line">— atau main berdua di HP/perangkat berbeda —</p>
+        <button class="btn btn-accent" id="btn-create-room">🌐 Main Online Berdua</button>
+      </div>
+
+      <div id="join-box" style="display:none">
+        <h2>Kamu diundang main! 🎈</h2>
+        <div class="input-group">
+          <input type="text" id="join-name" placeholder="Nama kamu (contoh: Budi)" />
+        </div>
+        <button class="btn btn-success" id="btn-join">🤝 Gabung Petualangan</button>
+      </div>
+      <p class="net-msg" id="net-msg"></p>
+    </section>
+
+        <!-- LAYAR LOBI ONLINE -->
+    <section id="screen-lobby" class="screen">
+      <span class="emoji-hero">💌</span>
+      <h1>Undang Temanmu!</h1>
+      <p>Kirim link ini ke teman. Begitu temanmu membuka link-nya, permainan langsung dimulai.</p>
+      <div class="link-box" id="room-link"></div>
+      <button class="btn btn-primary" id="btn-copy-link">📋 Salin Link</button>
+      <button class="btn btn-success" id="btn-wa">💬 Kirim via WhatsApp</button>
+      <p class="net-msg" id="lobby-status">⏳ Menunggu teman bergabung…</p>
     </section>
 
     <!-- LAYAR 2: PERMAINAN -->
@@ -407,5 +440,7 @@
       showScreen('screen-home');
     }
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="realtime.js"></script>
 </body>
 </html>
