@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Kapten Kecil - Game Kepemimpinan Anak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nectarine: #D7897F;
+      --peche: #F9B95C;
+      --menthe: #96C7B3;
+      --lagune: #6398A9;
+      --cream: #FFF9F2;
+      --text: #2D404E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #FFF5EA 0%, #E9F6F2 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+      background: #FFFFFF;
+      border-radius: 32px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 36px rgba(99, 152, 169, 0.18);
+      border: 4px solid var(--peche);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--menthe);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      color: var(--lagune);
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    h2 { color: var(--lagune); font-size: 1.45rem; margin-bottom: 10px; }
+    p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 18px; }
+
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto 22px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border: 3px solid var(--menthe);
+      border-radius: 18px;
+      font-size: 1.05rem;
+      color: var(--text);
+      outline: none;
+      text-align: center;
+    }
+
+    input[type="text"]:focus { border-color: var(--lagune); }
+
+    .btn {
+      border: none;
+      border-radius: 20px;
+      padding: 14px 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+      margin: 6px;
+    }
+
+    .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+    .btn-primary { background: var(--lagune); }
+    .btn-accent { background: var(--nectarine); }
+    .btn-success { background: var(--menthe); }
+    .btn-warm { background: var(--peche); color: #3D2E14; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--cream);
+      padding: 10px 16px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-pill {
+      background: var(--lagune);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.95rem;
+    }
+
+    .star-pill {
+      background: var(--peche);
+      color: #3D2E14;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.95rem;
+    }
+
+    .mission-card {
+      background: var(--cream);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 3px dashed var(--nectarine);
+    }
+
+    .emoji-hero { font-size: 3.6rem; margin-bottom: 8px; display: block; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .option-btn {
+      background: #FFFFFF;
+      border: 3px solid var(--menthe);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover { background: #E9F6F2; transform: scale(1.01); }
+    .option-btn.correct { background: var(--menthe); color: #fff; border-color: #6EA892; }
+    .option-btn.wrong { background: var(--nectarine); color: #fff; border-color: #B86B61; }
+
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #FFF3DC;
+      border: 2px solid var(--peche);
+      font-size: 1rem;
+    }
+
+    .report-card {
+      background: var(--cream);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: left;
+      margin-bottom: 16px;
+      border-left: 8px solid var(--lagune);
+    }
+
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #E5DFD5;
+      font-size: 0.98rem;
+    }
+
+    .report-row:last-child { border-bottom: none; }
+
+    @media (min-width: 600px) {
+      .options-grid { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- LAYAR 1: BERANDA -->
+    <section id="screen-home" class="screen active">
+      <span class="badge">Belajar & Bermain Bersama Teman • Usia 4–9 Tahun</span>
+      <span class="emoji-hero">🧭✨</span>
+      <h1>Petualangan Kapten Kecil</h1>
+      <p>Ayo kumpulkan bintang kebaikan bersama teman! Belajar mendengarkan, berani mencoba, dan saling membantu.</p>
+
+      <div class="input-group">
+        <input type="text" id="p1-name" placeholder="Nama Pemain 1 (contoh: Alya)" />
+        <input type="text" id="p2-name" placeholder="Nama Teman / Pemain 2 (opsional)" />
+      </div>
+
+      <button class="btn btn-primary" onclick="startGame()">🚀 Mulai Petualangan!</button>
+    </section>
+
+    <!-- LAYAR 2: PERMAINAN -->
+    <section id="screen-game" class="screen">
+      <div class="top-bar">
+        <span class="player-pill" id="turn-badge">Giliran: Alya</span>
+        <span id="progress-text">Misi 1 / 5</span>
+        <span class="star-pill" id="score-badge">⭐ 0 Bintang</span>
+      </div>
+
+      <div class="mission-card">
+        <span class="emoji-hero" id="mission-emoji">🤝</span>
+        <h2 id="mission-title">Judul Misi</h2>
+        <p id="mission-story">Cerita misi...</p>
+
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="feedback-box" id="feedback-box">
+          <p id="feedback-text" style="margin-bottom: 10px; font-weight: 600;"></p>
+          <button class="btn btn-warm" onclick="nextMission()">Lanjut Misi Berikutnya ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYAR 3: LAPORAN ORANG TUA -->
+    <section id="screen-report" class="screen">
+      <span class="badge">Hore! Semua Misi Selesai 🎉</span>
+      <span class="emoji-hero">🏆</span>
+      <h1>Laporan Kapten Kecil</h1>
+      <p id="report-greeting"></p>
+
+      <div class="report-card">
+        <div class="report-row"><span>Total Bintang Tim</span><strong id="rep-score"></strong></div>
+        <div class="report-row"><span>Sikap Positif & Berani</span><strong id="rep-pos"></strong></div>
+        <div class="report-row"><span>Kerja Sama & Mendengarkan</span><strong id="rep-team"></strong></div>
+        <div class="report-row"><span>Tanggung Jawab & Solusi</span><strong id="rep-resp"></strong></div>
+      </div>
+
+      <p style="font-size: 0.95rem; background: #E9F6F2; padding: 12px; border-radius: 16px;">
+        <strong>Saran untuk Orang Tua:</strong> Ajak anak bercerita tentang pilihan terbaiknya hari ini. Pujilah keberaniannya saat mencoba dan belajar dari kesalahan.
+      </p>
+
+      <button class="btn btn-success" onclick="copyReport()">📋 Salin Laporan untuk Orang Tua</button>
+      <button class="btn btn-accent" onclick="restartGame()">🔄 Main Lagi</button>
+    </section>
+  </div>
+
+  <script>
+    const missions = [
+      {
+        emoji: "👂",
+        title: "Mendengarkan Teman",
+        category: "team",
+        story: "Saat bermain balok bersama, temanmu punya ide bangunan yang berbeda darimu. Apa yang dilakukan Kapten Kecil?",
+        options: [
+          { text: "Mendengarkan idenya dulu, lalu digabung!", correct: true, tip: "Hebat! Mendengarkan dengan rasa ingin tahu membuat ide makin keren." },
+          { text: "Marah dan menyuruh dia ikut maumu saja.", correct: false, tip: "Yuk coba lagi nanti! Pemimpin yang baik menghargai pendapat teman." }
+        ]
+      },
+      {
+        emoji: "🌱",
+        title: "Tidak Takut Salah",
+        category: "pos",
+        story: "Menara mainan yang kalian susun tiba-tiba jatuh dan berantakan. Apa yang kamu katakan?",
+        options: [
+          { text: "Menangis dan berhenti bermain.", correct: false, tip: "Tidak apa-apa kalau jatuh. Kesalahan itu tempat belajar!" },
+          { text: "Ayo susun lagi, kita pasti bisa!", correct: true, tip: "Keren! Tetap positif dan berkata 'ya, aku bisa!' adalah ciri pemimpin." }
+        ]
+      },
+      {
+        emoji: "🧹",
+        title: "Tanggung Jawab Bersama",
+        category: "resp",
+        story: "Waktu bermain sudah selesai, tapi mainan masih berserakan di lantai. Apa tindakanmu?",
+        options: [
+          { text: "Mengajak teman merapikan bersama-sama.", correct: true, tip: "Mantap! Bekerja sama membuat pekerjaan cepat selesai dan seru." },
+          { text: "Pura-pura tidak lihat lalu pergi.", correct: false, tip: "Pemimpin selalu bertanggung jawab pada hal yang dikerjakannya." }
+        ]
+      },
+      {
+        emoji: "💰",
+        title: "Bijak Pakai Uang Saku",
+        category: "resp",
+        story: "Kamu punya uang saku hari ini. Apa pilihan yang paling bijak untuk seorang Kapten?",
+        options: [
+          { text: "Habiskan semua untuk jajan sekaligus.", correct: false, tip: "Menabung sebagian uang membuat kita siap untuk kebutuhan nanti." },
+          { text: "Belanja secukupnya dan sisanya ditabung.", correct: true, tip: "Pintar! Belajar menabung melatih kita jadi pemimpin yang bijaksana." }
+        ]
+      },
+      {
+        emoji: "💛",
+        title: "Berani Meminta Maaf",
+        category: "pos",
+        story: "Kamu tidak sengaja menyenggol gambar temanmu hingga tercoret. Apa yang harus kamu lakukan?",
+        options: [
+          { text: "Minta maaf dan bantu memperbaiki gambarnya.", correct: true, tip: "Luar biasa! Berani mengakui kesalahan itu sangat pemberani." },
+          { text: "Menyalahkan teman lain yang ada di dekatmu.", correct: false, tip: "Meminta maaf dengan tulus membuat persahabatan tetap hangat." }
+        ]
+      }
+    ];
+
+    let p1 = "Alya", p2 = "", current = 0, score = 0;
+    let stats = { pos: 0, team: 0, resp: 0 };
+    let answered = false;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+      p1 = document.getElementById('p1-name').value.trim() || "Kapten 1";
+      p2 = document.getElementById('p2-name').value.trim();
+      current = 0; score = 0;
+      stats = { pos: 0, team: 0, resp: 0 };
+      showScreen('screen-game');
+      renderMission();
+    }
+
+    function renderMission() {
+      answered = false;
+      const m = missions[current];
+      const activePlayer = (p2 && current % 2 === 1) ? p2 : p1;
+      document.getElementById('turn-badge').textContent = `Giliran: ${activePlayer}`;
+      document.getElementById('progress-text').textContent = `Misi ${current + 1} / ${missions.length}`;
+      document.getElementById('score-badge').textContent = `⭐ ${score} Bintang`;
+      document.getElementById('mission-emoji').textContent = m.emoji;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-story').textContent = m.story;
+      document.getElementById('feedback-box').style.display = 'none';
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      m.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(btn, opt, m.category);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOption(btn, opt, category) {
+      if (answered) return;
+      answered = true;
+      if (opt.correct) {
+        btn.classList.add('correct');
+        score += 10;
+        stats[category]++;
+      } else {
+        btn.classList.add('wrong');
+      }
+      document.getElementById('score-badge').textContent = `⭐ ${score} Bintang`;
+      document.getElementById('feedback-text').textContent = opt.tip;
+      document.getElementById('feedback-box').style.display = 'block';
+    }
+
+    function nextMission() {
+      current++;
+      if (current < missions.length) {
+        renderMission();
+      } else {
+        showReport();
+      }
+    }
+
+    function showReport() {
+      showScreen('screen-report');
+      const teamName = p2 ? `${p1} & ${p2}` : p1;
+      document.getElementById('report-greeting').textContent = `Terima kasih sudah bermain bersama, ${teamName}!`;
+      document.getElementById('rep-score').textContent = `${score} / 50 Bintang`;
+      document.getElementById('rep-pos').textContent = `${stats.pos} / 2 Hebat`;
+      document.getElementById('rep-team').textContent = `${stats.team} / 1 Hebat`;
+      document.getElementById('rep-resp').textContent = `${stats.resp} / 2 Hebat`;
+    }
+
+    function copyReport() {
+      const teamName = p2 ? `${p1} & ${p2}` : p1;
+      const text = `📊 Laporan Petualangan Kapten Kecil\nPemain: ${teamName}\nTotal Bintang: ${score}/50\n• Sikap Positif & Berani: ${stats.pos}/2\n• Kerja Sama & Mendengarkan: ${stats.team}/1\n• Tanggung Jawab & Solusi: ${stats.resp}/2\n\nSaran: Pujilah usaha anak saat berani mencoba dan belajar dari kesalahan.`;
+      navigator.clipboard.writeText(text).then(() => alert("Laporan berhasil disalin! Siap dibagikan ke WhatsApp orang tua."));
+    }
+
+    function restartGame() {
+      showScreen('screen-home');
+    }
+  </script>
+</body>
+</html>
